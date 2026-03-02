@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Metabase Enhancement v4</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 20px;color:#1a202c}
+h1{color:#2b6cb0}
+.bm{display:inline-block;background:#3b82f6;color:white!important;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px;margin:16px 0;cursor:grab}
+.bm:hover{background:#2563eb}
+.step{background:#f7fafc;border-left:4px solid #3b82f6;padding:12px 16px;margin:12px 0;border-radius:0 6px 6px 0}
+kbd{background:#edf2f7;padding:2px 6px;border-radius:3px;font-size:13px;border:1px solid #cbd5e0}
+table{border-collapse:collapse;width:100%;margin:16px 0}
+th,td{border:1px solid #e2e8f0;padding:8px 12px;text-align:left}
+th{background:#edf2f7}
+textarea{width:100%;height:120px;font-family:monospace;font-size:10px;margin:8px 0}
+.cbtn{background:#38a169;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:bold}
+.cbtn:hover{background:#2f855a}
+</style>
+</head>
+<body>
+<h1>&#9889; Metabase Enhancement v4</h1>
+<h2>Cai dat</h2>
+<div class="step"><strong>Cach 1:</strong> Keo nut nay len thanh Bookmarks:</div>
+<p><a class="bm" id="bmLink" href="#">&#9889; MB+ Enhance</a></p>
+<div class="step"><strong>Cach 2:</strong> Copy code &rarr; Tao bookmark moi &rarr; Paste vao URL</div>
+<textarea id="bmCode" readonly onclick="this.select()"></textarea>
+<button class="cbtn" id="copyBtn">Copy Code</button>
+<h2>Tinh nang</h2>
+<table>
+<tr><th>Thao tac</th><th>Chuc nang</th></tr>
+<tr><td><kbd>Shift</kbd> + Click ten cot</td><td>Freeze/pin cot (overlay ben trai)</td></tr>
+<tr><td>Click <b>&times;</b> tren header cot freeze</td><td>Bo freeze cot do</td></tr>
+<tr><td>Double-click card</td><td>Fullscreen card</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Dong fullscreen / unfreeze tat ca</td></tr>
+<tr><td>Nut X Close</td><td>Dong fullscreen</td></tr>
+</table>
+<h2>Huong dan</h2>
+<div class="step"><strong>1.</strong> Mo dashboard Metabase &rarr; Click bookmarklet &rarr; Thay <b style="color:#3b82f6">&#9889;MB+</b> goc duoi phai = OK</div>
+<div class="step"><strong>2.</strong> <kbd>Shift</kbd>+Click ten cot &rarr; Cot freeze ben trai khi scroll ngang</div>
+<div class="step"><strong>3.</strong> Double-click card &rarr; Fullscreen. <kbd>Esc</kbd> hoac X de dong</div>
+<div class="step"><strong>4.</strong> Click <b>&times;</b> tren header cot freeze = bo freeze. <kbd>Esc</kbd> = bo tat ca</div>
+<p style="color:#718096;font-size:13px;margin-top:32px">v4 Fixed Overlay (raw JS, no eval) &mdash; Moi lan mo dashboard moi can click bookmarklet 1 lan.</p>
+<script>
+// Build bookmarklet from raw JS parts to avoid any encoding issues
+var js=['(function(){var eC=null,oCS=\'\',cB=null,frozen=new Map();var hovBar=document.createElement(\'div\');hovBar.className=\'__mb_hovbar\';hovBar.style.cssText=\'display:none;\';document.body.appendChild(hovBar);f',
+'unction fC(grid,colIndex){if(frozen.has(grid))uC(grid);var headers=grid.querySelectorAll(\'[role="columnheader"]\');if(!headers[colIndex])return;var headerText=headers[colIndex].textContent.trim();var c',
+'olWidth=headers[colIndex].offsetWidth;var headerRow=headers[colIndex].parentElement;var headerHeight=headerRow?headerRow.offsetHeight:36;var overlay=document.createElement(\'div\');overlay.className=\'__',
+'mb_freeze_overlay\';document.body.appendChild(overlay);var hDiv=document.createElement(\'div\');overlay.appendChild(hDiv);var xBtn=document.createElement(\'div\');xBtn.textContent=\'\\u2715\';xBtn.style.cssTe',
+'xt=\'position:absolute;top:0;right:0;width:\'+headerHeight+\'px;height:\'+headerHeight+\'px;line-height:\'+headerHeight+\'px;text-align:center;cursor:pointer;pointer-events:auto;color:#a0aec0;font-size:14px;',
+'z-index:2;\';xBtn.onmouseenter=function(){xBtn.style.color=\'#e53e3e\';xBtn.style.background=\'rgba(229,62,62,0.1)\';};xBtn.onmouseleave=function(){xBtn.style.color=\'#a0aec0\';xBtn.style.background=\'\';};xBt',
+'n.onclick=function(){uC(grid);};hDiv.appendChild(xBtn);var clipDiv=document.createElement(\'div\');overlay.appendChild(clipDiv);var rowContainer=document.createElement(\'div\');clipDiv.appendChild(rowCont',
+'ainer);function updatePos(){var r=grid.getBoundingClientRect();overlay.style.cssText=\'position:fixed;top:\'+r.top+\'px;left:\'+r.left+\'px;width:\'+(colWidth+1)+\'px;height:\'+r.height+\'px;z-index:10000;back',
+'ground:white;box-shadow:3px 0 8px rgba(0,0,0,0.15);overflow:hidden;pointer-events:none;\';hDiv.style.cssText=\'position:relative;z-index:1;height:\'+headerHeight+\'px;line-height:\'+headerHeight+\'px;paddin',
+'g:0 8px;background:#edf2f7;font-weight:600;font-size:12px;border-bottom:1px solid #ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#4a5568;box-sizing:border-box;\';clipDiv.style.css',
+'Text=\'overflow:hidden;height:\'+(r.height-headerHeight)+\'px;\';rowContainer.style.cssText=\'position:relative;\';}function findColIndex(){var hs=grid.querySelectorAll(\'[role="columnheader"]\');for(var i=0;',
+'i<hs.length;i++){if(hs[i].textContent.trim()===headerText)return i;}return -1;}function rebuildCells(){var ci=findColIndex();if(ci<0)return;var tSpan=hDiv.querySelector(\'span\');if(!tSpan){tSpan=docume',
+'nt.createElement(\'span\');hDiv.insertBefore(tSpan,hDiv.firstChild);}tSpan.textContent=headerText;rowContainer.innerHTML=\'\';grid.querySelectorAll(\'[role="row"]\').forEach(function(row){var cells=row.quer',
+'ySelectorAll(\'[role="gridcell"]\');if(!cells[ci])return;var m=row.style.transform.match(/translateY\\(([\\d.]+)px\\)/);var y=m?parseFloat(m[1]):0;var c=document.createElement(\'div\');c.textContent=cells[ci',
+'].textContent?cells[ci].textContent.trim():\'\';c.setAttribute(\'data-y\',String(y));c.style.cssText=\'position:absolute;top:\'+y+\'px;left:0;width:100%;height:36px;line-height:36px;padding:0 8px;font-size:1',
+'2px;border-bottom:1px solid #f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;background:\'+(Math.round(y/36)%2===1?\'#f8fafc\':\'white\')+\';\';rowContainer.appendChild',
+'(c);});rowContainer.style.top=(-grid.scrollTop)+\'px\';}updatePos();rebuildCells();function onGridScroll(){rowContainer.style.top=(-grid.scrollTop)+\'px\';}grid.addEventListener(\'scroll\',onGridScroll);fun',
+'ction onWinScroll(){updatePos();}window.addEventListener(\'scroll\',onWinScroll,true);window.addEventListener(\'resize\',onWinScroll);var dt=null;function debouncedRebuild(){if(dt)clearTimeout(dt);dt=setT',
+'imeout(rebuildCells,50);}var obs=new MutationObserver(debouncedRebuild);obs.observe(grid,{childList:true,subtree:true});frozen.set(grid,{colIndex:colIndex,headerText:headerText,overlay:overlay,onGridS',
+'croll:onGridScroll,onWinScroll:onWinScroll,observer:obs});}function uC(grid){var info=frozen.get(grid);if(!info)return;grid.removeEventListener(\'scroll\',info.onGridScroll);window.removeEventListener(\'',
+'scroll\',info.onWinScroll,true);window.removeEventListener(\'resize\',info.onWinScroll);info.observer.disconnect();info.overlay.remove();frozen.delete(grid);}function cc(){if(!eC)return;eC.style.cssText=',
+'oCS;eC=null;if(cB){cB.remove();cB=null;}setTimeout(function(){frozen.forEach(function(info,grid){var r=grid.getBoundingClientRect();info.overlay.style.top=r.top+\'px\';info.overlay.style.left=r.left+\'px',
+'\';info.overlay.style.height=r.height+\'px\';});},100);}function xC(card){if(eC)cc();eC=card;oCS=card.style.cssText;card.style.cssText=\'position:fixed!important;top:0!important;left:0!important;width:100',
+'vw!important;height:100vh!important;z-index:9999!important;background:white!important;padding:16px!important;transform:none!important;overflow:auto!important\';cB=document.createElement(\'div\');cB.textC',
+'ontent=\'\\u2715 Close\';cB.style.cssText=\'position:fixed;top:12px;right:12px;z-index:10001;background:#ef4444;color:white;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14p',
+'x;\';cB.onclick=cc;document.body.appendChild(cB);setTimeout(function(){frozen.forEach(function(info,grid){var r=grid.getBoundingClientRect();info.overlay.style.top=r.top+\'px\';info.overlay.style.left=r.',
+'left+\'px\';info.overlay.style.height=r.height+\'px\';});},100);}var hovR=null,hovO=null;document.addEventListener(\'mouseover\',function(e){var c=e.target.closest(\'[role="gridcell"]\');var row=c?c.closest(\'',
+'[role="row"]\'):null;if(row===hovR)return;if(hovO){hovO.style.background=\'\';hovO.style.boxShadow=\'\';hovO=null;}hovR=row;if(!row){hovBar.style.display=\'none\';return;}var grid=row.closest(\'[role="grid"]\'',
+');var gr=grid?grid.getBoundingClientRect():null;var rr=row.getBoundingClientRect();if(gr){hovBar.style.cssText=\'position:fixed;pointer-events:none;z-index:9999;border-top:2px solid #3b82f6;border-bott',
+'om:2px solid #3b82f6;background:rgba(59,130,246,0.08);top:\'+rr.top+\'px;left:\'+gr.left+\'px;width:\'+gr.width+\'px;height:\'+rr.height+\'px;\';}if(grid&&frozen.has(grid)){var m=row.style.transform.match(/tra',
+'nslateY\\(([\\d.]+)px\\)/);if(m){var oc=frozen.get(grid).overlay.querySelector(\'[data-y="\'+m[1]+\'"]\');if(oc){hovO=oc;oc.style.background=\'#dbeafe\';oc.style.boxShadow=\'inset 0 2px 0 #3b82f6,inset 0 -2px 0',
+' #3b82f6\';}}}},true);document.addEventListener(\'keydown\',function(e){if(e.key===\'Escape\'){if(eC){e.stopImmediatePropagation();e.preventDefault();cc();return;}frozen.forEach(function(_,g){uC(g);});}},t',
+'rue);document.addEventListener(\'click\',function(e){if(!e.shiftKey)return;var h=e.target.closest(\'[role="columnheader"]\');if(h){e.preventDefault();e.stopPropagation();var g=h.closest(\'[role="grid"]\');i',
+'f(g){var hs=Array.from(g.querySelectorAll(\'[role="columnheader"]\'));var ci=hs.indexOf(h);if(ci>=0)fC(g,ci);}}},true);document.addEventListener(\'dblclick\',function(e){if(e.target.closest(\'[role="column',
+'header"]\'))return;if(eC){cc();return;}var card=e.target.closest(\'[data-testid="dashcard-container"]\');if(card)xC(card);});window.__mb={freezeColumn:fC,unfreezeColumn:uC,expandCard:xC,collapseCard:cc,f',
+'rozen:frozen};var dot=document.createElement(\'div\');dot.textContent=\'\\u26A1MB+\';dot.style.cssText=\'position:fixed;bottom:8px;right:8px;z-index:99999;background:#3b82f6;color:white;padding:4px 8px;bord',
+'er-radius:4px;font-size:11px;font-weight:bold;opacity:0.7;pointer-events:none;\';document.body.appendChild(dot);setTimeout(function(){dot.style.opacity=\'0.3\';},3000);})()'];
+var raw=js.join('');
+// Encode # as %23 so browser doesn't treat CSS colors as URL fragments
+var encoded=raw.replace(/#/g,'%23');
+var bm='javascript:void%20'+encoded;
+document.getElementById('bmLink').href=bm;
+document.getElementById('bmCode').value=bm;
+document.getElementById('copyBtn').onclick=function(){
+  navigator.clipboard.writeText(bm);this.textContent='Da copy!';
+  var b=this;setTimeout(function(){b.textContent='Copy Code'},2000);
+};
+</script>
+</body></html>
